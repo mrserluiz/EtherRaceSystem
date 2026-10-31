@@ -20,24 +20,30 @@ public final class EtherRaceSystem extends JavaPlugin implements Listener, Comma
     private static final String[] TRANSFORMACOES = {"lobisomem","vampiro"};
     private final Map<UUID, String> testes = new HashMap<>();
     private NamespacedKey chave;
+    private Sobrenatural sobrenatural;
     private File arquivo;
-    private YamlConfiguration dados;
+    YamlConfiguration dados;
 
     @Override public void onEnable() {
         saveDefaultConfig();
+        getConfig().options().copyDefaults(true);
+        saveConfig();
         chave = new NamespacedKey(this, "transformacao");
         arquivo = new File(getDataFolder(), "jogadores.yml");
         dados = YamlConfiguration.loadConfiguration(arquivo);
         Bukkit.getPluginManager().registerEvents(this, this);
         Objects.requireNonNull(getCommand("raca")).setExecutor(this);
         Objects.requireNonNull(getCommand("raca")).setTabCompleter(this);
+        sobrenatural = new Sobrenatural(this);
+        Bukkit.getPluginManager().registerEvents(sobrenatural, this);
+        sobrenatural.iniciar();
         for (Player p : Bukkit.getOnlinePlayers()) prepararEntrada(p);
     }
-    @Override public void onDisable() { salvar(); }
-    private void salvar() { try { dados.save(arquivo); } catch (IOException e) { getLogger().severe("Falha ao salvar jogadores.yml: " + e.getMessage()); } }
-    private String path(Player p, String campo) { return p.getUniqueId() + "." + campo; }
+    @Override public void onDisable() { if (sobrenatural != null) sobrenatural.encerrar(); salvar(); }
+    void salvar() { try { dados.save(arquivo); } catch (IOException e) { getLogger().severe("Falha ao salvar jogadores.yml: " + e.getMessage()); } }
+    String path(Player p, String campo) { return p.getUniqueId() + "." + campo; }
     private String raca(Player p) { return dados.getString(path(p,"raca"), ""); }
-    private String transformacao(Player p) { return dados.getString(path(p,"transformacao"), ""); }
+    String transformacao(Player p) { return dados.getString(path(p,"transformacao"), ""); }
     private boolean valido(String valor, String[] opcoes) { return valor != null && Arrays.asList(opcoes).contains(valor); }
     private String nomeRaca(String id) { return getConfig().getString("racas." + id + ".nome", id); }
     private void aplicar(Player p) {
@@ -54,6 +60,7 @@ public final class EtherRaceSystem extends JavaPlugin implements Listener, Comma
         p.sendMessage("§aSua raça agora é §e" + nomeRaca(r) + "§a.");
     }
     private void limpar(Player p) {
+        sobrenatural.limpar(p);
         testes.remove(p.getUniqueId());
         dados.set(path(p,"raca"),null); dados.set(path(p,"transformacao"),null);
         salvar(); aplicar(p); p.sendMessage("§eSua raça e transformação foram removidas.");
@@ -84,7 +91,9 @@ public final class EtherRaceSystem extends JavaPlugin implements Listener, Comma
         item.setItemMeta(meta); return item;
     }
     private void transformar(Player p, String tipo) {
+        sobrenatural.limpar(p);
         dados.set(path(p,"transformacao"),tipo); salvar(); aplicar(p);
+        sobrenatural.adquirir(p, tipo);
         p.sendMessage("§dVocê adquiriu a condição sobrenatural: §f" + getConfig().getString("transformacoes." + tipo + ".nome", tipo) + "§d!");
     }
     private void prepararEntrada(Player p) {
@@ -119,6 +128,9 @@ public final class EtherRaceSystem extends JavaPlugin implements Listener, Comma
     @EventHandler public void renascer(PlayerRespawnEvent e) {
         Bukkit.getScheduler().runTaskLater(this, () -> aplicar(e.getPlayer()), 2L);
     }
+    @EventHandler public void arrastarMenu(org.bukkit.event.inventory.InventoryDragEvent e) {
+        if (e.getView().getTitle().equals("§5EtherCraft • Escolha sua raça")) e.setCancelled(true);
+    }
     @EventHandler public void clicarMenu(InventoryClickEvent e) {
         if (!e.getView().getTitle().equals("§5EtherCraft • Escolha sua raça")) return;
         e.setCancelled(true);
@@ -127,6 +139,7 @@ public final class EtherRaceSystem extends JavaPlugin implements Listener, Comma
     }
     @EventHandler public void usarItem(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND || !e.getAction().isRightClick()) return;
+        if (sobrenatural.bloqueado(e.getPlayer())) return;
         ItemStack item = e.getItem(); if (item == null || !item.hasItemMeta()) return;
         String tipo = item.getItemMeta().getPersistentDataContainer().get(chave, PersistentDataType.STRING);
         if (!valido(tipo, TRANSFORMACOES)) return;
@@ -138,11 +151,13 @@ public final class EtherRaceSystem extends JavaPlugin implements Listener, Comma
         item.setAmount(item.getAmount()-1);
     }
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (sobrenatural.comando(sender, args)) return true;
         if (args.length == 0) { if(sender instanceof Player p) menu(p); else sender.sendMessage("Use /raca info <jogador>"); return true; }
         String sub = args[0].toLowerCase(Locale.ROOT);
         if (sub.equals("info")) {
             Player p = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : (sender instanceof Player pl ? pl : null);
             if (p == null) { sender.sendMessage("§cJogador não encontrado."); return true; }
+            if (!p.equals(sender) && !sender.hasPermission("etherracesystem.admin")) { sender.sendMessage("§cVocê só pode consultar sua própria condição."); return true; }
             sender.sendMessage("§6"+p.getName()+" §7| Raça: §f"+(raca(p).isEmpty()?"Nenhuma":nomeRaca(raca(p)))+" §7| Transformação: §f"+(transformacao(p).isEmpty()?"Nenhuma":transformacao(p))); return true;
         }
         if (!sender.hasPermission("etherracesystem.admin")) { sender.sendMessage("§cSem permissão."); return true; }
@@ -175,7 +190,7 @@ public final class EtherRaceSystem extends JavaPlugin implements Listener, Comma
             }
             return true;
         }
-        if (sub.equals("reload")) { reloadConfig(); for(Player p:Bukkit.getOnlinePlayers()) aplicar(p); sender.sendMessage("§aConfiguração recarregada."); return true; }
+        if (sub.equals("reload")) { sobrenatural.encerrar(); reloadConfig(); sobrenatural.iniciar(); for(Player p:Bukkit.getOnlinePlayers()) aplicar(p); sender.sendMessage("§aConfiguração recarregada."); return true; }
         if (args.length < 2) { sender.sendMessage("§e/raca set <jogador> <raca> | limpar <jogador> | item <jogador> <lobisomem|vampiro> | transformar <jogador> <tipo>"); return true; }
         Player alvo = Bukkit.getPlayerExact(args[1]); if(alvo == null) { sender.sendMessage("§cJogador não encontrado ou offline."); return true; }
         if (sub.equals("limpar")) { limpar(alvo); return true; }
@@ -191,9 +206,11 @@ public final class EtherRaceSystem extends JavaPlugin implements Listener, Comma
         sender.sendMessage("§cComando ou identificador inválido."); return true;
     }
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if(args.length==1) return (sender.hasPermission("etherracesystem.admin") ? Arrays.asList("info","set","limpar","item","transformar","reload","debug") : List.of("info"));
+        if (args.length == 2 && args[0].equalsIgnoreCase("poder")) return List.of("morcego", "predacao", "compulsao", "cancelar");
+        if (args.length == 2 && args[0].equalsIgnoreCase("ritual") && sender.hasPermission("etherracesystem.magia")) return List.of("anel", "memoria");
+        if(args.length==1) return (sender.hasPermission("etherracesystem.admin") ? Arrays.asList("info","set","limpar","item","transformar","reload","debug","poder","ritual") : List.of("info"));
         if (args[0].equalsIgnoreCase("debug") && sender.hasPermission("etherracesystem.admin")) {
-            if (args.length == 2) return List.of("info", "testar", "restaurar", "menu");
+            if (args.length == 2) return List.of("info", "testar", "restaurar", "menu", "lua", "lobisomem", "vampiro", "encerrar");
             if (args.length == 3 && args[1].equalsIgnoreCase("testar")) return Arrays.asList(RACAS);
             if (args.length == (args[1].equalsIgnoreCase("testar") ? 4 : 3)) return Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
         }

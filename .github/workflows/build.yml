@@ -11,13 +11,21 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
       - name: Compilar plugin
         run: mvn -B --no-transfer-progress clean package
       - name: Disponibilizar JAR
         uses: actions/upload-artifact@v4
         with:
-          name: EtherRaceSystem_V0.1.1
+          name: EtherRaceSystem_V0.2.0-Paper26.3
           path: target/EtherRaceSystem-*.jar
           if-no-files-found: error
+
+
+      - name: Relatório de testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testes-V0.2.0
+          path: target/surefire-reports/

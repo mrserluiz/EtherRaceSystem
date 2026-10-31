@@ -11,3 +11,136 @@ racas:
 transformacoes:
   lobisomem: {nome: "Lobisomem", escala_multiplicador: 1.0, material: BONE, custom_model_data: 263001}
   vampiro: {nome: "Vampiro", escala_multiplicador: 1.0, material: GHAST_TEAR, custom_model_data: 263002}
+
+# Vida em pontos: 2 pontos = 1 coração. Os amplificadores começam em 0 (nível I).
+sobrenatural:
+  mundos_desativados: []
+transformacao:
+  duracao_segundos: 10
+  vida_minima: 6
+  vida_regenerada: 8
+  dano_por_pulso: 2
+  passo_ciclo: 2
+lobisomem:
+  escala_lobo: 1.6
+  vida_extra: 10
+  velocidade: 1
+  forca: 0
+  pulo: 1
+  dano_aviso: 1
+vampiro:
+  multiplicador_mordida: 4
+  intervalo_mordida_segundos: 3
+  cura_mordida: 4
+  sangue_jogador: 8
+  sangue_animal: 3
+  alimento_carne_crua: 2
+  fome_critica: 6
+  fome_comida_segundos: 20
+  dano_sol: 2
+morcego:
+  duracao_segundos: 30
+  recarga_segundos: 60
+predacao:
+  imobilidade_segundos: 3
+  cegueira_segundos: 5
+  ocultacao_segundos: 6
+  imunidade_segundos: 30
+  recarga_segundos: 60
+rituais:
+  anel:
+    custom_model_data: 263003
+    ingredientes:
+      GOLD_INGOT: 8
+      LAPIS_LAZULI: 1
+  memoria:
+    ingredientes:
+      AMETHYST_SHARD: 4
+      MILK_BUCKET: 1
+compulsao:
+  recarga_segundos: 600
+  termos:
+    - vampir
+    - sanguessuga
+    - dracula
+    - nosferatu
+    - morto vivo que bebe sangue
+    - bebedor de sangue
+  pistas_com_nome:
+    - mordeu
+    - mordida
+    - presas
+    - sugando sangue
+    - bebe sangue
+    - bebendo sangue
+    - morcego
+    - anel diurno
+  frases:
+    - "O que eu tentei escrever?"
+    - "Eu ia dizer alguma coisa… mas o quê?"
+    - "Por um instante, tudo fez sentido. Agora não faz mais."
+    - "A palavra estava na ponta da língua…"
+    - "Por que perdi o fio da conversa?"
+    - "Tenho certeza de que era importante…"
+    - "Minha mente ficou em branco."
+    - "Quanto mais tento lembrar, mais distante fica."
+    - "Uma névoa encobre essa lembrança."
+    - "Talvez tenha sido apenas um sonho…"
+    - "Espera… do que estávamos falando?"
+    - "Melhor deixar isso para lá."
+    - "Eu tinha uma teoria excelente… tinha."
+    - "Espera, preciso organizar meus pensamentos."
+    - "Como era aquela palavra mesmo?"
+    - "Não, não era isso que eu queria dizer…"
+    - "Esqueci. Mas quando lembrar, vocês vão ver."
+    - "Por que eu abri a boca?"
+    - "Tenho uma denúncia gravíssima sobre… sobre…"
+    - "Alguém mais sentiu cheiro de pão?"
+    - "Eu devia ter anotado."
+    - "Minha cabeça está fazendo aquele barulho de sala vazia."
+    - "Era uma pessoa… disso eu tenho quase certeza."
+    - "Se eu parar de tentar lembrar, talvez eu lembre."
+    - "Já volto. Preciso buscar um pensamento que deixei em algum lugar."
+    - "Eu lembro de ter certeza."
+    - "Não me interrompam, estou quase… perdi."
+    - "Isso explicaria tudo. Pena que esqueci o que era."
+    - "Acho que acabei de esquecer alguma coisa pela segunda vez."
+    - "Vou começar do começo… qual era o começo?"
+    - "Não confio naquele… naquele… deixa."
+    - "Tinha alguma coisa estranha naquele sorriso…"
+    - "Eu sei de algo que vocês não sabem. Infelizmente, eu também não sei mais."
+    - "Vou dormir. Amanhã eu lembro."
+    - "Os aldeões aumentam os preços quando ninguém está olhando. Eu tenho provas."
+    - "Nunca vi um bebê pombo neste mundo. Pensem nisso."
+    - "O vendedor ambulante sabe onde eu moro. Eu nunca contei."
+    - "As ovelhas comem grama, mas nunca ficam verdes. Estranho."
+    - "O golem trabalha de graça. Alguém precisa investigar aquela vila."
+    - "Herobrine não sumiu. Só conseguiu um emprego."
+    - "E se o Creeper estiver tentando contar um segredo, mas ficar nervoso?"
+    - "Os Endermen levam blocos. Para onde? Quem está financiando essa obra?"
+    - "A cama pula a noite inteira. Quem ficou com essas horas?"
+    - "O Nether é quente porque alguém esqueceu uma fornalha ligada."
+    - "O baú do Ender sabe demais."
+    - "A bússola aponta para o spawn porque foi comprada pelo governo."
+    - "Aquela vaca me olhou como quem sabe minha senha."
+    - "Não estou dizendo que foram os aldeões… mas foram os aldeões."
+    - "Minha picareta está com saudade de alguém."
+    - "Se eu plantar uma cama, nasce um quarto?"
+    - "Acho que meu joelho está em outro bioma."
+    - "Preciso fechar a janela antes que entre areia no inventário."
+    - "Hoje está fazendo três graus de quinta-feira."
+    - "Eu não posso morrer agora. Deixei uma batata pensando."
+    - "Tem alguém usando meus pensamentos para fazer escada."
+    - "Será que a água sabe que está molhada?"
+    - "Esqueci meu nome dentro de uma fornalha."
+    - "Meu pé esquerdo está apontando para ontem."
+    - "Não posso conversar. Estou esperando meu eco voltar do mercado."
+    - "Essa árvore está muito perto de ser uma árvore."
+    - "Eu tinha dois pensamentos, mas um comeu o outro."
+    - "Preciso alimentar minha porta antes de dormir."
+    - "Quantos blocos de altura tem um segredo?"
+    - "Acho que engoli um ponto de interrogação."
+    - "Não fui eu. Foi minha sombra antes de eu chegar."
+    - "Alguém viu uma terça-feira passando por aqui?"
+    - "Meu inventário está cheio de espaço vazio."
+    - "Vou ficar parado até minha alma terminar de carregar."

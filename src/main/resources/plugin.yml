@@ -1,7 +1,7 @@
 name: EtherRaceSystem
-version: '0.1.1'
+version: '0.2.0'
 main: br.com.ethercraft.races.EtherRaceSystem
-api-version: '1.21'
+api-version: '26.3'
 author: EtherCraft
 description: Raças e transformações sobrenaturais do EtherCraft.
 commands:
@@ -12,4 +12,9 @@ commands:
 permissions:
   etherracesystem.admin:
     description: Permite administrar raças e conceder relíquias.
+    default: op
+
+
+  etherracesystem.magia:
+    description: Permite rituais de bruxas e magos (anel diurno e remoção de compulsão).
     default: op
