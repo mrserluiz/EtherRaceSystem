@@ -18,7 +18,7 @@ jobs:
       - name: Disponibilizar JAR
         uses: actions/upload-artifact@v4
         with:
-          name: EtherRaceSystem_V0.2.0-Paper26.3
+          name: EtherRaceSystem_V0.2.1-Paper26.3
           path: target/EtherRaceSystem-*.jar
           if-no-files-found: error
 
@@ -27,5 +27,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: testes-V0.2.0
+          name: testes-V0.2.1
           path: target/surefire-reports/

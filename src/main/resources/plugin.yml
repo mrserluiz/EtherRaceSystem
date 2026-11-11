@@ -1,8 +1,9 @@
 name: EtherRaceSystem
-version: '0.2.0'
+version: '0.2.1'
 main: br.com.ethercraft.races.EtherRaceSystem
 api-version: '26.3'
 author: EtherCraft
+softdepend: [Accessory]
 description: Raças e transformações sobrenaturais do EtherCraft.
 commands:
   raca:

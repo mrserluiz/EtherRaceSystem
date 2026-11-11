@@ -27,7 +27,8 @@ final class Sobrenatural implements Listener {
     private final Map<UUID, String> armados = new HashMap<>();
     private final Map<UUID, UUID> modelos = new HashMap<>();
     private final Set<UUID> redirecionando = new HashSet<>();
-    private final NamespacedKey modelo, anel, vida;
+    private final NamespacedKey modelo, vida;
+    private final AnelDiurno anel;
     private BukkitTask tarefa;
     private long tick;
 
@@ -44,7 +45,7 @@ final class Sobrenatural implements Listener {
     }
     Sobrenatural(EtherRaceSystem plugin) {
         this.plugin = plugin; memorias = new Memorias(plugin);
-        modelo = new NamespacedKey(plugin, "modelo"); anel = new NamespacedKey(plugin, "anel_diurno");
+        modelo = new NamespacedKey(plugin, "modelo"); anel = new AnelDiurno(plugin);
         vida = new NamespacedKey(plugin, "vida_lobisomem");
         Bukkit.getPluginManager().registerEvents(memorias, plugin);
     }
@@ -319,10 +320,6 @@ final class Sobrenatural implements Listener {
         Estado s = estados.get(p.getUniqueId()); if (s != null) p.setInvisible(s.invisivel);
         for (Player outro : Bukkit.getOnlinePlayers()) outro.showPlayer(plugin,p);
     }
-    private boolean temAnel(Player p) {
-        ItemStack item = p.getInventory().getItemInOffHand();
-        return item.hasItemMeta() && item.getItemMeta().getPersistentDataContainer().has(anel, PersistentDataType.BYTE);
-    }
     private boolean sol(Player p) {
         World w = p.getWorld(); long t = Math.floorMod(w.getFullTime(),24000L);
         return lunar(w) && t < 12300 && !w.hasStorm() && p.getEyeLocation().getBlock().getLightFromSky() == 15
@@ -339,8 +336,9 @@ final class Sobrenatural implements Listener {
         } else {
             retirarEfeito(p,PotionEffectType.SPEED); retirarEfeito(p,PotionEffectType.NIGHT_VISION); retirarEfeito(p,PotionEffectType.JUMP_BOOST);
         }
-        if (tick % 40 == 0 && sol(p) && !temAnel(p)) {
-            if (tick % 120 == 0) msg(p,"O Sol queima sua pele! Procure sombra ou equipe seu anel diurno.");
+        if (tick % 40 == 0) anel.migrarInventario(p);
+        if (tick % 40 == 0 && sol(p) && !anel.protege(p)) {
+            if (tick % 120 == 0) msg(p,"O Sol queima sua pele! Procure sombra e confira seu Anel Diurno.");
             p.damage(Math.max(0,numero("vampiro.dano_sol",2)));
         }
         Forma f = formas.get(p.getUniqueId());
@@ -491,7 +489,7 @@ final class Sobrenatural implements Listener {
         Player p=e.getPlayer(); recuperar(p); memorias.atualizarNomes();
         for(Player outro:Bukkit.getOnlinePlayers()) if (!outro.equals(p) && (formas.containsKey(outro.getUniqueId())||ocultos.containsKey(outro.getUniqueId()))) p.hidePlayer(plugin,outro);
     }
-    @EventHandler public void sair(PlayerQuitEvent e) { limpar(e.getPlayer()); }
+    @EventHandler public void sair(PlayerQuitEvent e) { anel.esquecer(e.getPlayer().getUniqueId()); limpar(e.getPlayer()); }
     @EventHandler public void morrer(PlayerDeathEvent e) { limpar(e.getEntity()); }
     @EventHandler public void mundo(PlayerChangedWorldEvent e) { limpar(e.getPlayer()); }
     @EventHandler public void chunk(org.bukkit.event.world.ChunkLoadEvent e) { for(Entity ent:e.getChunk().getEntities()) removerOrfao(ent); }
@@ -555,11 +553,13 @@ final class Sobrenatural implements Listener {
         if(ritual.equals("memoria")) memorias.remover(alvo);
         else {
             ItemStack item=new ItemStack(Material.GOLD_NUGGET); var meta=item.getItemMeta();
-            meta.setDisplayName("§bAnel Diurno"); meta.setLore(List.of("§7Encantado por uma bruxa ou mago.","§eEquipe na mão secundária para resistir ao Sol."));
+            meta.setDisplayName("§bAnel Diurno"); meta.setLore(List.of("§7Encantado por uma bruxa ou mago."));
             meta.setCustomModelData(inteiro("rituais.anel.custom_model_data",263003));
-            meta.getPersistentDataContainer().set(anel,PersistentDataType.BYTE,(byte)1); item.setItemMeta(meta);
+            item.setItemMeta(meta); anel.marcar(item);
             alvo.getInventory().addItem(item);
-            msg(alvo,"Você recebeu um Anel Diurno. Equipe-o na mão secundária para caminhar ao Sol.");
+            msg(alvo, anel.usaAccessory()
+                ? "Você recebeu um Anel Diurno. Equipe-o no slot [Ring] do Accessory."
+                : "Você recebeu um Anel Diurno. Mantenha-o no inventário para caminhar ao Sol.");
         }
         sender.sendMessage("§aRitual concluído.");
     }

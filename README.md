@@ -1,11 +1,11 @@
-# EtherRaceSystem 0.2.0 — Paper 26.3
+# EtherRaceSystem 0.2.1 — Paper 26.3
 
 Raças de fantasia e condições sobrenaturais para o EtherCraft. Requer **Paper 26.3 e Java 25**. Sem dependência obrigatória de GSit, ProtocolLib ou plugins de disfarce.
 
 ## Instalação e atualização
 
 1. Desligue o servidor e faça backup do JAR anterior e de `plugins/EtherRaceSystem/`.
-2. **Extraia o ZIP do Actions**. Instale somente `EtherRaceSystem-0.2.0.jar` em `plugins/`, substituindo o JAR anterior. Não deixe as duas versões instaladas.
+2. **Extraia o ZIP do Actions**. Instale somente `EtherRaceSystem-0.2.1.jar` em `plugins/`, substituindo o JAR anterior. Não deixe as duas versões instaladas.
 3. Reinicie completamente. Preserve `jogadores.yml`: raças, condições e UUIDs da V0.1.1 continuam válidos.
 4. Confira `/version EtherRaceSystem` e `/raca`. Quem não escolheu raça recebe a seleção após entrar.
 
@@ -44,7 +44,7 @@ Adquirido pelas Presas de Vampiro. Na primeira aquisição, faz a cena de morte 
 - Jogador vivo: +8 pontos de fome; animal vivo: +3. Só recebe sangue se o alvo realmente perder vida. Escudo, absorção sem perda de vida, dano cancelado e modelos animais do plugin não alimentam.
 - Carne crua comum: +2 de fome e pouca saturação. Outros alimentos comestíveis, inclusive assados/cozidos e carne podre, alimentam apenas 1 ponto e causam Fome por 20 segundos. Bebidas não comestíveis não são alimento de sangue.
 - À noite em mundos NORMAL: Velocidade I, Visão Noturna e Superpulo I.
-- Sol direto sem anel na mão secundária: dano a cada 2 segundos e aviso privado. Sombra, chuva e ambientes fechados protegem. O anel também é necessário na forma de morcego.
+- Sol direto sem a proteção do Anel Diurno: dano a cada 2 segundos e aviso privado. Sombra, chuva e ambientes fechados protegem. O anel também é necessário na forma de morcego.
 
 ### Poderes
 
@@ -77,7 +77,7 @@ Conceda `etherracesystem.magia` pelo LuckPerms ao papel apropriado. OP tem acess
 | `/raca ritual anel <jogador>` | 8 barras de ouro + 1 lápis-lazúli → Anel Diurno |
 | `/raca ritual memoria <jogador>` | 4 fragmentos de ametista + 1 balde de leite → remove toda a compulsão |
 
-O console pode executar como administração, sem distância/ingredientes. O anel é validado por PDC, não pelo nome. Deve ficar na **mão secundária**; nesta versão não há integração com slots do Accessory. CMDs: Dente 263001, Presas 263002, Anel 263003. Texturas próprias e mappings Geyser ficam a cargo do resource pack do servidor.
+O console pode executar como administração, sem distância/ingredientes. O anel é validado por sua marca interna (PDC), não pelo nome. Com **Accessory 4.0.1 ativo**, equipe-o num slot com a regra de lore `[Ring]` do seu perfil. Com o Accessory ausente ou desativado, basta carregar o Anel Diurno no inventário, inclusive na barra rápida. Anéis dentro de recipientes não contam. Os anéis antigos carregados por Vampiros recebem a marca `[Ring]` automaticamente em até alguns segundos após a iniciação. O Accessory é opcional e não vem incluído. CMDs: Dente 263001, Presas 263002, Anel 263003. Texturas próprias e mappings Geyser ficam a cargo do resource pack do servidor.
 
 ## Administração e testes
 
